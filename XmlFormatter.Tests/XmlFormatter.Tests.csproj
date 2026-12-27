@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XmlFormatter\XmlFormatter.csproj" />
+    <!-- Build order only: the tests run the CLI as a process, and a real reference would add it to coverage. -->
+    <ProjectReference Include="..\XmlFormatter.CommandLine\XmlFormatter.CommandLine.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

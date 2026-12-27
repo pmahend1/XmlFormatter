@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using System.Xml;
 
@@ -11,11 +12,14 @@ internal class ConsoleProgram
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
+    // Callers exchange UTF-8 with the CLI. The console's encoding is often a legacy code page on Windows.
+    private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
+
     private static async Task Main(string[] _)
     {
         string inputString;
 
-        using (StreamReader reader = new(Console.OpenStandardInput(), Console.InputEncoding))
+        using (StreamReader reader = new(Console.OpenStandardInput(), Utf8WithoutBom))
         {
             inputString = await reader.ReadToEndAsync().ConfigureAwait(false);
         }
@@ -34,14 +38,15 @@ internal class ConsoleProgram
             }
 
             var formatter = new Formatter();
+            using StreamWriter writer = new(Console.OpenStandardOutput(), Utf8WithoutBom);
 
             switch (jsonInputDto.Value.ActionKind)
             {
                 case FormattingActionKind.Format:
-                    Console.Write(formatter.Format(jsonInputDto.Value.Xml, jsonInputDto.Value.FormattingOptions));
+                    writer.Write(formatter.Format(jsonInputDto.Value.Xml, jsonInputDto.Value.FormattingOptions));
                     break;
                 case FormattingActionKind.Minimize:
-                    Console.Write(formatter.Minimize(jsonInputDto.Value.Xml, jsonInputDto.Value.FormattingOptions));
+                    writer.Write(formatter.Minimize(jsonInputDto.Value.Xml, jsonInputDto.Value.FormattingOptions));
                     break;
                 case FormattingActionKind.Unsupported:
                 default:
