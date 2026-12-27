@@ -15,12 +15,12 @@ permissions:
 jobs:
   test:
     strategy:
-      # Both runners always report. A Windows-only line-ending failure is exactly the kind of
+      # All runners always report. A Windows-only line-ending failure is exactly the kind of
       # thing this matrix exists to surface, so it must not cancel the Linux run that proves
       # the failure is platform-specific.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     runs-on: ${{ matrix.os }}
 
